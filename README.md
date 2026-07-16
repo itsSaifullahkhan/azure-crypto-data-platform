@@ -48,7 +48,7 @@ The Medallion architecture is fully realized inside the **Azure Databricks Lakeh
 
 ## 📊 Business Intelligence & Cost Optimization
 
-![Databricks Dashboard](./imgs/dashboard.png)
+![Databricks Dashboard](./imgs/Dashboard.png)
 
 The final consumption layer is built natively using **Databricks Dashboards**. 
 
