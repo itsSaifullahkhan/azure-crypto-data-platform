@@ -1,0 +1,1 @@
+SELECT * FROM `dbw_cryptoplat_dev`.`crypto_raw`.`int_streaming_trade_metrics`

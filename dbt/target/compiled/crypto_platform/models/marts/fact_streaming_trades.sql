@@ -1,0 +1,1 @@
+SELECT * FROM `dbw_cryptoplat_dev`.`crypto_raw`.`stg_streaming_trades`

@@ -1,0 +1,70 @@
+name: azure-crypto-platform
+
+services:
+  spark:
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    container_name: spark
+    volumes:
+      - D:/azure-crypto-platform/spark/jobs:/app/jobs
+    environment:
+      AZURE_STORAGE_ACCOUNT_NAME: "${AZURE_STORAGE_ACCOUNT_NAME}"
+      AZURE_STORAGE_ACCOUNT_KEY: "${AZURE_STORAGE_ACCOUNT_KEY}"
+    networks:
+      - crypto-network
+
+  dbt:
+    build:
+      context: .
+      dockerfile: docker/dbt/Dockerfile
+    container_name: dbt
+    volumes:
+      - D:/azure-crypto-platform/dbt:/app
+    environment:
+      DATABRICKS_HOST: "${DATABRICKS_HOST}"
+      DATABRICKS_HTTP_PATH: "${DATABRICKS_HTTP_PATH}"
+      DATABRICKS_TOKEN: "${DATABRICKS_TOKEN}"
+    networks:
+      - crypto-network
+
+  dlt:
+    build:
+      context: .
+      dockerfile: docker/dlt/Dockerfile
+    container_name: dlt
+    volumes:
+      - D:/azure-crypto-platform/ingestion/dlt:/app
+    environment:
+      AZURE_STORAGE_ACCOUNT_NAME: "${AZURE_STORAGE_ACCOUNT_NAME}"
+      AZURE_STORAGE_ACCOUNT_KEY: "${AZURE_STORAGE_ACCOUNT_KEY}"
+    networks:
+      - crypto-network
+
+  kestra:
+    build:
+      context: .
+      dockerfile: docker/kestra/Dockerfile.kestra
+    image: crypto-kestra-shell
+    container_name: crypto_kestra
+    user: root
+    command: server local
+    ports:
+      - "8088:8080"
+    volumes:
+      - kestra_data:/app/storage
+      - kestra_db:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
+      - "D:/azure-crypto-platform:/app/project"
+      - "D:/azure-crypto-platform/kestra/flows:/app/flows"
+    networks:
+      - crypto-network
+
+networks:
+  crypto-network:
+    external: true
+
+volumes:
+  kestra_data:
+  kestra_db:

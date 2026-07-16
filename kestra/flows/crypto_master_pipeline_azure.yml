@@ -1,0 +1,64 @@
+id: crypto_master_pipeline_azure
+
+namespace: crypto
+
+description: |
+  Crypto Data Engineering Pipeline - Azure version
+  dlt (ADLS) + Bruin (Databricks) + Kafka/Event Hubs -> Spark (ADLS) -> dbt (Databricks)
+
+tasks:
+
+  - id: ingestion
+    type: io.kestra.plugin.core.flow.Parallel
+    tasks:
+
+      - id: run_binance
+        type: io.kestra.plugin.scripts.shell.Commands
+        taskRunner:
+          type: io.kestra.plugin.core.runner.Process
+        commands:
+          - cd /app/project && docker compose run --rm dlt python binance_rest.py
+
+      - id: run_coingecko
+        type: io.kestra.plugin.scripts.shell.Commands
+        taskRunner:
+          type: io.kestra.plugin.core.runner.Process
+        commands:
+          - cd /app/project && docker compose run --rm dlt python coingecko.py
+
+      - id: run_bruin
+        type: io.kestra.plugin.scripts.shell.Commands
+        taskRunner:
+          type: io.kestra.plugin.core.runner.Process
+        commands:
+          - cd /app/project/bruin/databricks && bruin run
+
+  - id: process_binance
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    commands:
+      - cd /app/project && docker compose run --rm spark process_binance.py
+
+  - id: process_coingecko
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    commands:
+      - cd /app/project && docker compose run --rm spark process_coingecko.py
+
+  - id: run_dbt
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner:
+      type: io.kestra.plugin.core.runner.Process
+    commands:
+      - cd /app/project && docker compose run --rm dbt dbt run
+
+  - id: pipeline_completed
+    type: io.kestra.plugin.core.log.Log
+    message: |
+      Azure crypto pipeline completed successfully.
+      dlt ingestion (ADLS Gen2)
+      Bruin ingestion (Databricks)
+      Spark processing (ADLS Gen2)
+      dbt run (Databricks SQL Warehouse)

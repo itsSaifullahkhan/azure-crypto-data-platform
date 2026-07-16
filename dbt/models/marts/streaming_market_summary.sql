@@ -1,0 +1,1 @@
+SELECT * FROM {{ ref('int_streaming_trade_metrics') }}
